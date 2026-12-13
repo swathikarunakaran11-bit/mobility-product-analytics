@@ -85,8 +85,8 @@ No Sample Ratio Mismatch detected (`control = 3,075`, `treatment = 2,925`, chi-s
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/swathikarunakaran11-bit/product-analytics-case-study.git
-cd product-analytics-case-study
+git clone https://github.com/swathikarunakaran11-bit/mobility-product-analytics.git
+cd mobility-product-analytics
 pip install -r requirements.txt
 
 python src/generate_data.py      # generates data/raw/*.csv (seed 2026)
@@ -103,7 +103,7 @@ python src/run_sql.py sql/03_funnel_analysis.sql
 ## Repository Structure
 
 ```text
-product-analytics-case-study/
+mobility-product-analytics/
 ├── data/
 │   ├── README.md                  # data dictionary
 │   ├── raw/                       # users.csv, events.csv, orders.csv, experiments.csv
