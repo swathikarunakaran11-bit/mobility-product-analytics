@@ -3,7 +3,10 @@
 from pathlib import Path
 import sqlite3
 
+import pandas as pd
+
 from src.analyze_and_plot import compute_ab_test
+from src.export_powerbi_tables import export_powerbi_tables
 from src.run_sql import run_sql_file
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -37,3 +40,15 @@ def test_all_sql_scripts_execute_cleanly() -> None:
         assert len(results) >= 1, f"{sql_file.name} produced no result sets"
         for df in results:
             assert not df.empty, f"{sql_file.name} returned an empty DataFrame"
+
+
+def test_powerbi_star_schema_exports_match_db() -> None:
+    counts = export_powerbi_tables(DB_PATH)
+    assert counts["dim_users"] == 6000
+    assert counts["agg_funnel"] == 5
+    assert counts["agg_cohort_retention"] == 12
+    pbi_dir = ROOT_DIR / "dashboard" / "powerbi_data"
+    orders_csv = pd.read_csv(pbi_dir / "fact_orders.csv")
+    with sqlite3.connect(DB_PATH) as conn:
+        db_rev = conn.execute("SELECT ROUND(SUM(order_value_usd), 2) FROM orders").fetchone()[0]
+    assert round(float(orders_csv["order_value_usd"].sum()), 2) == db_rev

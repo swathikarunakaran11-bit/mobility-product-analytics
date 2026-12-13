@@ -1,0 +1,6 @@
+stage,stage_order,users_reached
+App Visit,1,6000
+Product View,2,5737
+Add to Cart,3,3920
+Checkout Started,4,3054
+Order Completed,5,2316

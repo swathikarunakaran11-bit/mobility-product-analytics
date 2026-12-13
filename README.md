@@ -16,6 +16,7 @@ An original end-to-end product analytics case study for **CartPulse**, a simulat
 | **SQL Analytics Suite** | 7 SQL scripts covering schema, data audit, KPIs, funnel, cohorts, segmentation, and A/B test | [`sql/`](sql) |
 | **Data Quality & Tests** | 20 automated Python checks + 6 `pytest` tests (SQL audit, funnel monotonicity, stats) | [`src/validate_data.py`](src/validate_data.py), [`tests/`](tests) |
 | **Statistical Analysis & Charts** | Two-proportion z-test, 95% CIs, Welch t-test, and 4 exported Matplotlib/Seaborn visuals | [`src/analyze_and_plot.py`](src/analyze_and_plot.py), [`images/`](images) |
+| **Power BI Dashboard Package** | Star-schema CSV exporter, 24 DAX measures, Power Query M script, and 6-page report guide | [`dashboard/`](dashboard), [`src/export_powerbi_tables.py`](src/export_powerbi_tables.py) |
 | **Executive Summary** | Business findings and prioritized product recommendations | [`insights/executive_summary.md`](insights/executive_summary.md) |
 
 <table>
@@ -92,7 +93,8 @@ python src/generate_data.py      # generates data/raw/*.csv (seed 2026)
 python src/validate_data.py      # runs 20 automated data-quality checks
 python src/build_database.py     # builds data/processed/cartpulse.db (SQLite)
 python src/analyze_and_plot.py   # computes stats, exports 4 PNGs, writes insights
-python -m pytest tests -v        # runs 6 pytest validation & metric tests
+python src/export_powerbi_tables.py  # exports Power BI star-schema CSVs to dashboard/powerbi_data/
+python -m pytest tests -v        # runs pytest validation & metric tests
 python src/run_sql.py sql/03_funnel_analysis.sql
 ```
 
@@ -107,7 +109,8 @@ product-analytics-case-study/
 │   ├── raw/                       # users.csv, events.csv, orders.csv, experiments.csv
 │   └── processed/                 # SQLite database (gitignored, built via script)
 ├── sql/                           # 00_schema.sql through 06_ab_testing.sql
-├── src/                           # generator, validator, DB builder, SQL runner, analysis
+├── src/                           # generator, validator, DB builder, SQL runner, analysis, Power BI exporter
+├── dashboard/                     # Power BI star-schema CSVs, DAX measures, Power Query M, build guide
 ├── images/                        # 4 exported analytical charts
 ├── insights/                      # executive_summary.md
 ├── tests/                         # pytest data-quality & metrics test suite

@@ -1,0 +1,117 @@
+-- ============================================================================
+-- CartPulse Product Analytics - Power BI DAX Measures
+-- Model Tables: dim_users, dim_date, fact_orders, fact_events,
+--               agg_funnel, agg_cohort_retention
+-- ============================================================================
+
+-- 1. Core KPIs
+Total Users =
+COUNTROWS( dim_users )
+
+Total Orders =
+COUNTROWS( fact_orders )
+
+Paying Users =
+DISTINCTCOUNT( fact_orders[user_id] )
+
+Total Revenue USD =
+SUM( fact_orders[order_value_usd] )
+
+User Conversion % =
+DIVIDE( [Paying Users], [Total Users], 0 )
+
+ARPU USD =
+DIVIDE( [Total Revenue USD], [Total Users], 0 )
+
+ARPPU USD =
+DIVIDE( [Total Revenue USD], [Paying Users], 0 )
+
+AOV USD =
+DIVIDE( [Total Revenue USD], [Total Orders], 0 )
+
+-- 2. Funnel & Checkout Metrics
+Product Viewers =
+CALCULATE(
+    DISTINCTCOUNT( fact_events[user_id] ),
+    fact_events[event_name] = "product_view"
+)
+
+Cart Adders =
+CALCULATE(
+    DISTINCTCOUNT( fact_events[user_id] ),
+    fact_events[event_name] = "add_to_cart"
+)
+
+Checkout Starters =
+CALCULATE(
+    DISTINCTCOUNT( fact_events[user_id] ),
+    fact_events[event_name] = "checkout_started"
+)
+
+View to Cart % =
+DIVIDE( [Cart Adders], [Product Viewers], 0 )
+
+Checkout Completion % =
+DIVIDE( [Paying Users], [Checkout Starters], 0 )
+
+Checkout Abandonment % =
+1 - [Checkout Completion %]
+
+-- 3. Retention Metrics
+D1 Retained Users =
+CALCULATE(
+    DISTINCTCOUNT( fact_events[user_id] ),
+    fact_events[days_since_signup] = 1
+)
+
+D7 Retained Users =
+CALCULATE(
+    DISTINCTCOUNT( fact_events[user_id] ),
+    fact_events[days_since_signup] >= 7 && fact_events[days_since_signup] <= 8
+)
+
+D30 Retained Users =
+CALCULATE(
+    DISTINCTCOUNT( fact_events[user_id] ),
+    fact_events[days_since_signup] >= 30 && fact_events[days_since_signup] <= 31
+)
+
+Day 1 Retention % =
+DIVIDE( [D1 Retained Users], [Total Users], 0 )
+
+Day 7 Retention % =
+DIVIDE( [D7 Retained Users], [Total Users], 0 )
+
+Day 30 Retention % =
+DIVIDE( [D30 Retained Users], [Total Users], 0 )
+
+-- 4. A/B Experiment Measures (one_page_express_checkout)
+Control Conversion % =
+CALCULATE(
+    [User Conversion %],
+    dim_users[experiment_group] = "control"
+)
+
+Treatment Conversion % =
+CALCULATE(
+    [User Conversion %],
+    dim_users[experiment_group] = "treatment"
+)
+
+Experiment Uplift pp =
+( [Treatment Conversion %] - [Control Conversion %] ) * 100
+
+Control ARPU USD =
+CALCULATE(
+    [ARPU USD],
+    dim_users[experiment_group] = "control"
+)
+
+Treatment ARPU USD =
+CALCULATE(
+    [ARPU USD],
+    dim_users[experiment_group] = "treatment"
+)
+
+ARPU Uplift % =
+DIVIDE( [Treatment ARPU USD] - [Control ARPU USD], [Control ARPU USD], 0 )
